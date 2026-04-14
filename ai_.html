@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Hub AI | Pro Architect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f3f4f6;
+            --border: #e5e7eb;
+            --text-main: #111827;
+            --text-dim: #6b7280;
+            --glass: rgba(255, 255, 255, 0.8);
+            --accent: #bc13fe;
+            --accent-light: #f5e1ff;
+            --shadow: 0 10px 40px rgba(0,0,0,0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0a0a0a;
+            --surface: #1a1a1a;
+            --border: #262626;
+            --text-main: #f9fafb;
+            --text-dim: #9ca3af;
+            --glass: rgba(10, 10, 10, 0.8);
+            --accent-light: #2d103d;
+        }
+
+        /* Responsive Font Scaling */
+        body.font-small { font-size: 14px; }
+        body.font-medium { font-size: 16px; }
+        body.font-large { font-size: 18px; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--text-main); transition: var(--transition); height: 100vh; overflow: hidden; display: flex; }
+
+        /* --- Sidebar --- */
+        #sidebar {
+            position: fixed; left: -320px; top: 0; width: 320px; height: 100%;
+            background: var(--surface); border-right: 1px solid var(--border);
+            z-index: 1000; transition: var(--transition); padding: 25px;
+            display: flex; flex-direction: column;
+        }
+        #sidebar.active { left: 0; box-shadow: 25px 0 50px rgba(0,0,0,0.1); }
+        
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+        .new-chat-btn {
+            width: 100%; background: var(--accent); color: white; border: none; padding: 12px;
+            border-radius: 14px; cursor: pointer; font-weight: 700; display: flex; align-items: center;
+            justify-content: center; gap: 10px; transition: var(--transition); margin-bottom: 25px;
+        }
+        .new-chat-btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+        .nav-section-label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-dim); font-weight: 800; letter-spacing: 1px; margin: 15px 0 10px 5px; }
+
+        .nav-item {
+            padding: 12px 15px; border-radius: 12px; margin-bottom: 5px;
+            cursor: pointer; display: flex; align-items: center; gap: 12px;
+            color: var(--text-dim); transition: var(--transition); font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active { background: var(--accent-light); color: var(--accent); }
+
+        #history-list { overflow-y: auto; flex: 1; padding-right: 5px; }
+        .history-card {
+            padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+            margin-bottom: 8px; font-size: 0.85rem; cursor: pointer; transition: var(--transition);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .history-card:hover { border-color: var(--accent); transform: translateX(5px); }
+
+        /* --- Main Area --- */
+        main { flex: 1; display: flex; flex-direction: column; position: relative; width: 100%; }
+        
+        .top-bar {
+            height: 75px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 25px; border-bottom: 1px solid var(--border); background: var(--glass);
+            backdrop-filter: blur(12px); z-index: 100;
+        }
+
+        #chat-window {
+            flex: 1; overflow-y: auto; padding: 30px 15%; display: flex; flex-direction: column; gap: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .msg { max-width: 85%; padding: 18px 24px; border-radius: 24px; line-height: 1.6; animation: msgFade 0.4s ease forwards; position: relative; }
+        .user-msg { align-self: flex-end; background: var(--text-main); color: var(--bg); border-bottom-right-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .ai-msg { align-self: flex-start; background: var(--surface); color: var(--text-main); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+        
+        .ai-img { width: 100%; max-width: 500px; border-radius: 20px; margin-top: 15px; border: 2px solid var(--border); transition: transform 0.3s; }
+        .ai-img:hover { transform: scale(1.02); }
+
+        @keyframes msgFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Interaction Zone --- */
+        .interaction-panel { padding: 20px 15%; background: var(--bg); border-top: 1px solid var(--border); }
+        .input-wrapper {
+            background: var(--surface); border: 2px solid transparent; border-radius: 28px;
+            display: flex; align-items: center; padding: 8px 20px; gap: 10px; transition: var(--transition);
+        }
+        .input-wrapper:focus-within { border-color: var(--accent); background: var(--bg); box-shadow: 0 0 20px var(--accent-light); }
+        
+        input { flex: 1; background: none; border: none; outline: none; color: var(--text-main); font-size: 1.05rem; padding: 12px 0; }
+        
+        .action-btn { 
+            width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; cursor: pointer; transition: var(--transition); color: var(--text-dim); border: none; background: transparent;
+        }
+        .action-btn:hover { color: var(--accent); background: var(--accent-light); }
+
+        /* Status UIs */
+        #typing-indicator { font-size: 0.85rem; color: var(--accent); margin: 0 0 12px 16%; display: none; font-weight: 700; }
+        .v-wave { display: none; gap: 3px; align-items: center; margin-right: 10px; height: 20px; }
+        .v-bar { width: 3px; height: 100%; background: var(--accent); border-radius: 10px; animation: v-bounce 0.8s infinite; }
+        @keyframes v-bounce { 0%, 100% { height: 5px; } 50% { height: 20px; } }
+
+        #file-preview {
+            display: none; background: var(--accent); color: white; padding: 8px 16px;
+            border-radius: 15px; font-size: 0.8rem; margin-bottom: 15px; align-self: flex-start;
+            align-items: center; gap: 10px; animation: msgFade 0.3s;
+        }
+
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(5px); display: none; z-index: 999; }
+
+        @media (max-width: 900px) { #chat-window, .interaction-panel { padding: 20px 5%; } }
+    </style>
+</head>
+<body class="font-medium">
+
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h2 style="letter-spacing: -1.5px;">Skill Hub <span style="color:var(--accent); font-weight:300;">PRO</span></h2>
+            <i class="fas fa-times action-btn" onclick="toggleSidebar()"></i>
+        </div>
+
+        <button class="new-chat-btn" onclick="startNewChat()">
+            <i class="fas fa-plus"></i> New Conversation
+        </button>
+
+        <div class="nav-section-label">Capabilities</div>
+        <div class="nav-item active" onclick="setMode('chat')"><i class="fas fa-brain"></i> Intelligence</div>
+        <div class="nav-item" onclick="setMode('image')"><i class="fas fa-image"></i> Art Studio</div>
+        <div class="nav-item" onclick="setMode('code')"><i class="fas fa-terminal"></i> Developer</div>
+
+        <div class="nav-section-label">History</div>
+        <div id="history-list">
+            </div>
+
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);">
+            <a href="setting.html" style="text-decoration: none;">
+                <div class="nav-item"><i class="fas fa-sliders"></i> Preferences</div>
+            </a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="top-bar">
+            <i class="fas fa-align-left action-btn" onclick="toggleSidebar()"></i>
+            <div id="mode-badge" style="background: var(--accent-light); color: var(--accent); padding: 5px 15px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px;">AI CORE</div>
+            <i class="fas fa-circle-half-stroke action-btn" onclick="quickThemeSwitch()"></i>
+        </div>
+
+        <div id="chat-window">
+            <div class="msg ai-msg">Welcome to Skill Hub AI. Ready for your next breakthrough?</div>
+        </div>
+
+        <div id="typing-indicator">Architect is building response...</div>
+
+        <div class="interaction-panel">
+            <div id="file-preview">
+                <i class="fas fa-paperclip"></i> <span id="file-name-text"></span> 
+                <i class="fas fa-times" onclick="clearSelectedFile()" style="cursor:pointer; margin-left: 5px;"></i>
+            </div>
+            
+            <div class="input-wrapper">
+                <label for="file-upload"><i class="fas fa-cloud-arrow-up action-btn"></i></label>
+                <input type="file" id="file-upload" hidden onchange="onFileSelected(this)">
+                
+                <input type="text" id="main-input" placeholder="Type a message or command..." onkeypress="handleKeyPress(event)">
+                
+                <div class="v-wave" id="voice-animation">
+                    <div class="v-bar" style="animation-delay: 0s"></div>
+                    <div class="v-bar" style="animation-delay: 0.2s"></div>
+                    <div class="v-bar" style="animation-delay: 0.4s"></div>
+                </div>
+
+                <button class="action-btn" onclick="toggleVoice()"><i class="fas fa-microphone" id="mic-icon"></i></button>
+                <button class="action-btn" style="color: var(--accent)" onclick="triggerSend()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </main>
+
+    <script src="ai_brain.js"></script>
+    
+    <script>
+        // State Management
+        let appSettings = { darkMode: true, fontSize: 'medium', aiMode: 'thinking', autoSpeak: false };
+        let currentFile = null;
+        let activeMode = 'chat';
+
+        // Initialize & Reactive Settings
+        function applySettings() {
+            const data = localStorage.getItem('skillHubSettings');
+            if(data) {
+                appSettings = JSON.parse(data);
+                document.body.setAttribute('data-theme', appSettings.darkMode ? 'dark' : 'light');
+                document.body.className = `font-${appSettings.fontSize}`;
+            }
+        }
+        window.addEventListener('storage', applySettings);
+
+        // Sidebar & UI Navigation
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sb.classList.toggle('active');
+            overlay.style.display = sb.classList.contains('active') ? 'block' : 'none';
+        }
+
+        function setMode(mode) {
+            activeMode = mode;
+            document.getElementById('mode-badge').innerText = mode.toUpperCase() + ' MODE';
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            toggleSidebar();
+        }
+
+        function startNewChat() {
+            document.getElementById('chat-window').innerHTML = `<div class="msg ai-msg">New session started. How can I assist you?</div>`;
+            toggleSidebar();
+        }
+
+        // Message Handling
+        function renderMessage(text, sender, isImage = false) {
+            const win = document.getElementById('chat-window');
+            const div = document.createElement('div');
+            div.className = `msg ${sender}-msg`;
+            
+            if(isImage) {
+                div.innerHTML = `<img src="${text}" class="ai-img" alt="Generated Visual">`;
+            } else {
+                div.innerText = text;
+            }
+
+            win.appendChild(div);
+            win.scrollTo({ top: win.scrollHeight, behavior: 'smooth' });
+
+            // Trigger Firebase Save
+            if(window.pushToCloud) window.pushToCloud(sender, text);
+        }
+
+        async function triggerSend() {
+            const input = document.getElementById('main-input');
+            const val = input.value.trim();
+            if(!val && !currentFile) return;
+
+            renderMessage(val || `Sent a file: ${currentFile.name}`, 'user');
+            input.value = '';
+            document.getElementById('typing-indicator').style.display = 'block';
+
+            try {
+                let aiResponse;
+                if(activeMode === 'image' || val.toLowerCase().includes('generate image')) {
+                    aiResponse = await generateAIImage(val); // Link to ai_brain.js
+                    renderMessage(aiResponse, 'ai', true);
+                } else {
+                    aiResponse = await getAIResponse(val, currentFile, appSettings); // Link to ai_brain.js
+                    renderMessage(aiResponse, 'ai');
+                    if(appSettings.autoSpeak) runTTS(aiResponse);
+                }
+            } catch (err) {
+                renderMessage("System timeout. Please check your network.", 'ai');
+            } finally {
+                document.getElementById('typing-indicator').style.display = 'none';
+                clearSelectedFile();
+            }
+        }
+
+        // Voice & Input Helpers
+        const speechReg = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        speechReg.onstart = () => { 
+            document.getElementById('voice-animation').style.display = 'flex';
+            document.getElementById('mic-icon').style.color = 'red';
+        };
+        speechReg.onend = () => { 
+            document.getElementById('voice-animation').style.display = 'none';
+            document.getElementById('mic-icon').style.color = 'inherit';
+        };
+        speechReg.onresult = (e) => {
+            document.getElementById('main-input').value = e.results[0][0].transcript;
+            triggerSend();
+        };
+
+        function toggleVoice() { speechReg.start(); }
+        function runTTS(text) {
+            const u = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(u);
+        }
+
+        function onFileSelected(el) {
+            currentFile = el.files[0];
+            if(currentFile) {
+                document.getElementById('file-preview').style.display = 'flex';
+                document.getElementById('file-name-text').innerText = currentFile.name;
+            }
+        }
+
+        function clearSelectedFile() {
+            currentFile = null;
+            document.getElementById('file-preview').style.display = 'none';
+            document.getElementById('file-upload').value = '';
+        }
+
+        function handleKeyPress(e) { if(e.key === 'Enter') triggerSend(); }
+        
+        function quickThemeSwitch() {
+            appSettings.darkMode = !appSettings.darkMode;
+            localStorage.setItem('skillHubSettings', JSON.stringify(appSettings));
+            applySettings();
+        }
+
+        window.onload = () => {
+            applySettings();
+            if(window.syncCloudHistory) window.syncCloudHistory();
+        };
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAVloisEDD14Q_9aOi6O05l6N81sf-SgHo",
+            authDomain: "utilext.firebaseapp.com",
+            projectId: "utilext",
+            storageBucket: "utilext.firebasestorage.app",
+            messagingSenderId: "998525703871",
+            appId: "1:998525703871:web:9aeb62265970876767580a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Export functions to global window
+        window.pushToCloud = async (role, text) => {
+            try {
+                await addDoc(collection(db, "skillhub_chats"), { role, text, timestamp: Date.now() });
+                refreshSidebar(); // Update sidebar on every new message
+            } catch (err) { console.error("Cloud Error", err); }
+        };
+
+        window.syncCloudHistory = async () => {
+            const q = query(collection(db, "skillhub_chats"), orderBy("timestamp", "asc"));
+            const snap = await getDocs(q);
+            const win = document.getElementById('chat-window');
+            win.innerHTML = ''; // Clear defaults
+
+            snap.forEach(doc => {
+                const data = doc.data();
+                const div = document.createElement('div');
+                div.className = `msg ${data.role}-msg`;
+                div.innerText = data.text;
+                win.appendChild(div);
+            });
+            win.scrollTop = win.scrollHeight;
+            refreshSidebar();
+        };
+
+        async function refreshSidebar() {
+            const q = query(collection(db, "skillhub_chats"), orderBy("timestamp", "desc"), limit(15));
+            const snap = await getDocs(q);
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+
+            snap.forEach(doc => {
+                const data = doc.data();
+                if(data.role === 'user') {
+                    const item = document.createElement('div');
+                    item.className = 'history-card';
+                    item.innerHTML = `<i class="fas fa-message" style="margin-right:8px; color:var(--accent)"></i> ${data.text}`;
+                    // Feature: Click to re-view or highlight (could be expanded)
+                    list.appendChild(item);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

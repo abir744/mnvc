@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Hub – Question Solver AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --sidebar-color: #f8f9fa;
+            --text-main: #1a1a1a;
+            --text-sub: #6c757d;
+            --accent: #000000;
+            --border: #e9ecef;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header Section --- */
+        header {
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .brand h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .toggle-label { font-size: 0.85rem; font-weight: 500; }
+
+        /* Custom Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px; width: 14px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        select {
+            border: none;
+            background: var(--sidebar-color);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        /* --- Mode Selector --- */
+        .mode-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 1rem;
+            background: var(--bg-color);
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .premium-badge {
+            background: linear-gradient(45deg, #ffd700, #ffa500);
+            color: black;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        /* --- Chat Area --- */
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 5%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            animation: slideUp 0.4s ease forwards;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: var(--sidebar-color);
+            color: var(--text-main);
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-msg {
+            align-self: flex-start;
+            background: white;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow);
+        }
+
+        .step-list { margin-top: 10px; padding-left: 20px; }
+        .step-list li { margin-bottom: 8px; }
+
+        .typing {
+            font-style: italic;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* --- Input Area --- */
+        .input-wrapper {
+            padding: 1.5rem 5%;
+            background: var(--bg-color);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            background: var(--sidebar-color);
+            padding: 8px 15px;
+            border-radius: 30px;
+            gap: 10px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .input-container:focus-within {
+            background: white;
+            border-color: #000;
+            box-shadow: var(--shadow);
+        }
+
+        #user-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            padding: 5px;
+        }
+
+        .icon-btn:hover { color: var(--accent); }
+        .send-btn {
+            background: var(--accent);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover { transform: scale(1.05); }
+
+        /* Floating Action Buttons */
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding-bottom: 10px;
+        }
+
+        .action-link {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .action-link:hover { text-decoration: underline; }
+
+        /* Code Block Styling */
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .header-controls { gap: 0.8rem; }
+            .toggle-label { display: none; }
+            .message { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <h1>Skill Hub</h1>
+            <p>AI Question Solver</p>
+        </div>
+        <div class="header-controls">
+            <div class="control-item">
+                <span class="toggle-label">Voice</span>
+                <label class="switch">
+                    <input type="checkbox" id="voice-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <select id="lang-select">
+                <option value="en-US">English</option>
+                <option value="bn-BD">Bangla</option>
+                <option value="hi-IN">Hindi</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="mode-container">
+        <button class="mode-btn active" data-mode="fast"><i class="fas fa-bolt"></i> FAST</button>
+        <button class="mode-btn" data-mode="thinking"><i class="fas fa-brain"></i> THINKING</button>
+        <button class="mode-btn" data-mode="solve"><i class="fas fa-fire"></i> SOLVE</button>
+        <button class="mode-btn" data-mode="ultra"><i class="fas fa-gem"></i> ULTRA <span class="premium-badge">PREMIUM</span></button>
+    </div>
+
+    <main id="chat-container">
+        <div class="message ai-msg">
+            Hello! I am your Skill Hub AI. How can I help you solve your questions today?
+        </div>
+    </main>
+
+    <div id="typing-indicator" class="typing" style="padding-left: 5%; margin-bottom: 10px;">AI is thinking...</div>
+
+    <div class="input-wrapper">
+        <div class="actions">
+            <span class="action-link" onclick="clearChat()"><i class="fas fa-trash"></i> Clear Chat</span>
+            <span class="action-link" onclick="copyLast()"><i class="fas fa-copy"></i> Copy Last</span>
+        </div>
+        <div class="input-container">
+            <label for="file-upload" class="icon-btn">
+                <i class="fas fa-paperclip"></i>
+            </label>
+            <input type="file" id="file-upload" hidden accept=".txt,.pdf">
+            
+            <input type="text" id="user-input" placeholder="Enter your question here...">
+            
+            <button class="icon-btn" id="mic-btn">
+                <i class="fas fa-microphone"></i>
+            </button>
+            
+            <button class="icon-btn send-btn" id="send-btn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+            <button class="icon-btn" id="img-btn">
+                <i class="fas fa-image"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="ai_brain.js"></script>
+
+    <script>
+        /**
+         * SKILL HUB - CORE LOGIC
+         */
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const micBtn = document.getElementById('mic-btn');
+        const voiceToggle = document.getElementById('voice-toggle');
+        const langSelect = document.getElementById('lang-select');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        let currentMode = 'fast';
+
+        // Initialize from LocalStorage
+        window.onload = () => {
+            const savedVoice = localStorage.getItem('voiceEnabled') === 'true';
+            voiceToggle.checked = savedVoice;
+            loadChatHistory();
+        };
+
+        voiceToggle.onchange = () => localStorage.setItem('voiceEnabled', voiceToggle.checked);
+
+        // Mode Switching
+        modeBtns.forEach(btn => {
+            btn.onclick = () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+            };
+        });
+
+        // --- Speech Recognition Setup ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            micBtn.onclick = () => {
+                recognition.lang = langSelect.value;
+                recognition.start();
+                micBtn.style.color = 'red';
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                micBtn.style.color = 'var(--text-sub)';
+                handleSendMessage();
+            };
+
+            recognition.onerror = () => {
+                micBtn.style.color = 'var(--text-sub)';
+            };
+        }
+
+        // --- Text to Speech ---
+        function speakText(text) {
+            if (!voiceToggle.checked) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langSelect.value;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- Message Handling ---
+        async function handleSendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage(text, 'user');
+            userInput.value = '';
+            showTyping(true);
+
+            try {
+                // Mocking ai_brain.js if not found, otherwise calls getAIResponse
+                let response;
+                if (typeof getAIResponse === "function") {
+                    response = await getAIResponse(text, currentMode, langSelect.value);
+                } else {
+                    response = await simulateAI(text, currentMode);
+                }
+
+                showTyping(false);
+                appendMessage(response, 'ai');
+                speakText(response);
+                saveChat(text, response);
+            } catch (error) {
+                showTyping(false);
+                appendMessage("Sorry, I encountered an error connecting to the brain.", 'ai');
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}-msg`;
+            
+            // Format response if it contains numbered steps or code
+            if (sender === 'ai') {
+                div.innerHTML = formatAIResponse(text);
+            } else {
+                div.innerHTML = text;
+            }
+
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function formatAIResponse(text) {
+            // Check for Code
+            if (text.includes('```')) {
+                return text.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+            }
+            // Check for Steps
+            if (currentMode === 'solve' || text.match(/^\d\./m)) {
+                const lines = text.split('\n');
+                let html = '';
+                let inList = false;
+                
+                lines.forEach(line => {
+                    if (line.match(/^\d\./)) {
+                        if (!inList) { html += '<ol class="step-list">'; inList = true; }
+                        html += `<li>${line.replace(/^\d\.\s*/, '')}</li>`;
+                    } else {
+                        if (inList) { html += '</ol>'; inList = false; }
+                        html += `<p>${line}</p>`;
+                    }
+                });
+                return html;
+            }
+            return text;
+        }
+
+        function showTyping(show) {
+            typingIndicator.style.display = show ? 'block' : 'none';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // --- Local Storage & Actions ---
+        function saveChat(q, a) {
+            let history = JSON.parse(localStorage.getItem('skill_hub_chat') || '[]');
+            history.push({ q, a });
+            localStorage.setItem('skill_hub_chat', JSON.stringify(history));
+        }
+
+        function loadChatHistory() {
+            let history = JSON.parse(localStorage.getItem('skill_hub_chat') || '[]');
+            history.forEach(item => {
+                appendMessage(item.q, 'user');
+                appendMessage(item.a, 'ai');
+            });
+        }
+
+        function clearChat() {
+            localStorage.removeItem('skill_hub_chat');
+            location.reload();
+        }
+
+        function copyLast() {
+            const aiMessages = document.querySelectorAll('.ai-msg');
+            if (aiMessages.length > 0) {
+                const lastText = aiMessages[aiMessages.length - 1].innerText;
+                navigator.clipboard.writeText(lastText);
+                alert('Copied to clipboard!');
+            }
+        }
+
+        // Fallback Simulation (In case ai_brain.js is missing during testing)
+        function simulateAI(q, mode) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    if (mode === 'solve') {
+                        resolve("1. Identify the core components of your question.\n2. Apply the relevant logic or formula.\n3. Verify the results against the constraints.\nFinal Answer: Success.");
+                    } else if (mode === 'ultra') {
+                        resolve("Analyzing with Premium speed... Your question on '" + q + "' is highly relevant. The detailed solution involves complex integration of data points for maximum accuracy.");
+                    } else {
+                        resolve("Based on your question about '" + q + "', here is a simple explanation: This concept represents a fundamental principle in its respective field.");
+                    }
+                }, 1500);
+            });
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', handleSendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSendMessage();
+        });
+
+        // File Upload Simulation
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const fileName = e.target.files[0].name;
+            appendMessage(`Attached file: ${fileName}`, 'user');
+            showTyping(true);
+            setTimeout(() => {
+                showTyping(false);
+                appendMessage(`I have analyzed the file "${fileName}". It contains information regarding your query. How should I process it?`, 'ai');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

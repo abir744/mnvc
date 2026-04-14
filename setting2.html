@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER | Advanced Settings Engine</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // --- CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const USER_ID = "user_12345"; // Simulated logged-in user
+
+        // --- UI CORE LOGIC ---
+        window.saveSetting = async (key, value) => {
+            try {
+                const userRef = doc(db, "users", USER_ID);
+                await setDoc(userRef, { settings: { [key]: value } }, { merge: true });
+                showToast(`Updated: ${key}`);
+                applyInstantLogic(key, value);
+            } catch (e) { console.error("Error saving setting:", e); }
+        };
+
+        window.loadSettings = () => {
+            const userRef = doc(db, "users", USER_ID);
+            onSnapshot(userRef, (doc) => {
+                if (doc.exists()) {
+                    const settings = doc.data().settings;
+                    syncUI(settings);
+                }
+            });
+        };
+
+        function syncUI(settings) {
+            for (const [key, value] of Object.entries(settings)) {
+                const el = document.getElementById(key);
+                if (!el) continue;
+                if (el.type === 'checkbox') el.checked = value;
+                else el.value = value;
+                applyInstantLogic(key, value);
+            }
+        }
+
+        function applyInstantLogic(key, value) {
+            if (key === 'darkMode') document.body.className = value ? 'dark-mode' : 'light-mode';
+            if (key === 'themeColor') document.documentElement.style.setProperty('--accent', value);
+            if (key === 'fontSize') document.documentElement.style.fontSize = value === 'small' ? '14px' : value === 'large' ? '18px' : '16px';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadSettings);
+    </script>
+
+    <style>
+        :root {
+            --bg: #0b0b0e;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --accent: #6366f1;
+            --danger: #ef4444;
+            --glass: blur(12px);
+        }
+
+        .light-mode {
+            --bg: #f8fafc;
+            --card-bg: rgba(0, 0, 0, 0.03);
+            --border: rgba(0, 0, 0, 0.08);
+            --text-main: #0f172a;
+            --text-dim: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; transition: background 0.3s, color 0.3s; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .settings-container {
+            width: 100%;
+            max-width: 900px;
+            padding-bottom: 100px;
+        }
+
+        header {
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h1 { font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
+
+        /* --- SECTION BOXES --- */
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: var(--glass);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- SETTING ROWS --- */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .setting-row:last-child { border: none; }
+
+        .info h4 { font-size: 1rem; margin-bottom: 4px; }
+        .info p { font-size: 0.85rem; color: var(--text-dim); }
+
+        /* --- CONTROLS --- */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        select, input[type="text"] {
+            background: #1e293b;
+            color: white;
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* --- TOAST --- */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+        }
+
+        #toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .setting-row { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .control { width: 100%; text-align: right; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Settings Saved</div>
+
+    <div class="settings-container">
+        <header>
+            <h1>Settings</h1>
+            <div style="font-size: 1.5rem;"><i class="fas fa-user-circle"></i></div>
+        </header>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-user"></i> Account Profile</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Profile Name</h4>
+                    <p>Change your public display name</p>
+                </div>
+                <div class="control">
+                    <input type="text" id="displayName" placeholder="Aether User" onchange="saveSetting('displayName', this.value)">
+                </div>
+            </div>
+            <button class="btn-logout" onclick="alert('Logging out...')">Logout Account</button>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-play-circle"></i> Video Experience</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Default Quality</h4>
+                    <p>Preferred streaming resolution</p>
+                </div>
+                <div class="control">
+                    <select id="videoQuality" onchange="saveSetting('videoQuality', this.value)">
+                        <option value="auto">Auto</option>
+                        <option value="1080p">1080p (FHD)</option>
+                        <option value="720p">720p (HD)</option>
+                        <option value="360p">360p (Data Saver)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Auto-play Videos</h4>
+                    <p>Start next video automatically</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="autoPlay" onchange="saveSetting('autoPlay', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-bolt"></i> Pulse (Shorts) Controls</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Auto-scroll Shorts</h4>
+                    <p>Swipe to next short when finished</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="autoScrollShorts" onchange="saveSetting('autoScrollShorts', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Loop Mode</h4>
+                    <p>Continuously replay the current short</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="loopShorts" onchange="saveSetting('loopShorts', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-headphones"></i> Background & Audio</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Background Play</h4>
+                    <p>Continue playing when app is minimized</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="bgPlay" onchange="saveSetting('bgPlay', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Audio-Only Mode</h4>
+                    <p>Disable video to save 90% data</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="audioOnly" onchange="saveSetting('audioOnly', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-brain"></i> Neural Engine (AI)</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>AI Video Summaries</h4>
+                    <p>Generate key notes automatically</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="aiNotes" onchange="saveSetting('aiNotes', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>AI Difficulty</h4>
+                    <p>Level of AI explained concepts</p>
+                </div>
+                <div class="control">
+                    <select id="aiDifficulty" onchange="saveSetting('aiDifficulty', this.value)">
+                        <option value="easy">Easy (Beginner)</option>
+                        <option value="medium">Medium (Pro)</option>
+                        <option value="hard">Hard (Expert)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-paint-brush"></i> UI Personalization</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Dark Mode</h4>
+                    <p>Switch between dark and light theme</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="darkMode" onchange="saveSetting('darkMode', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Accent Color</h4>
+                    <p>Personalize your primary UI color</p>
+                </div>
+                <div class="control">
+                    <select id="themeColor" onchange="saveSetting('themeColor', this.value)">
+                        <option value="#6366f1">Indigo (Default)</option>
+                        <option value="#ec4899">Neon Pink</option>
+                        <option value="#8b5cf6">Vivid Purple</option>
+                        <option value="#10b981">Emerald</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-shield-alt"></i> Privacy & Security</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Incognito Mode</h4>
+                    <p>Hide watch and search history</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="incognito" onchange="saveSetting('incognito', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Personalized Ads</h4>
+                    <p>Recommendations based on activity</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="personalizedAds" onchange="saveSetting('personalizedAds', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-database"></i> Storage & Data</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Clear Cache</h4>
+                    <p>Free up ~124MB of space</p>
+                </div>
+                <div class="control">
+                    <button style="background:#334155; border:none; color:white; padding:8px 15px; border-radius:8px;" onclick="alert('Cache cleared!')">Clear Now</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-code"></i> Advanced / Developer</div>
+            <div class="setting-row">
+                <div class="info">
+                    <h4>Debug Mode</h4>
+                    <p>Show performance metrics overlay</p>
+                </div>
+                <div class="control">
+                    <label class="switch">
+                        <input type="checkbox" id="debugMode" onchange="saveSetting('debugMode', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <button class="btn-logout" style="background:#334155; margin-top:20px;" onclick="resetAll()">Reset All Settings</button>
+        </div>
+
+    </div>
+
+    <script>
+        function resetAll() {
+            if(confirm("Are you sure you want to reset all settings to default?")) {
+                const defaults = {
+                    darkMode: true,
+                    videoQuality: 'auto',
+                    autoPlay: true,
+                    themeColor: '#6366f1',
+                    fontSize: 'medium',
+                    aiNotes: false
+                };
+                Object.entries(defaults).forEach(([k, v]) => saveSetting(k, v));
+            }
+        }
+
+        // Media Session API integration for Background Play
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: 'AETHER Neural Stream',
+                artist: 'Streaming Service',
+                album: 'Global Node',
+                artwork: [{ src: 'https://via.placeholder.com/512', sizes: '512x512', type: 'image/png' }]
+            });
+        }
+    </script>
+</body>
+</html>

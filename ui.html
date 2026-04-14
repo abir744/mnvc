@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Hub | Study Architect</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --accent-p: #bc13fe;
+            --accent-g: #5314ff;
+            --text: #ffffff;
+            --border: #222222;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.6;
+        }
+
+        /* --- Sidebar & Layout --- */
+        .app-grid { display: grid; grid-template-columns: 350px 1fr; height: 100vh; }
+
+        .input-panel {
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .output-panel { padding: 40px; overflow-y: auto; background: radial-gradient(circle at top right, #0a0a0a, #000); }
+
+        /* --- Input Styles --- */
+        h1 { font-size: 1.5rem; font-weight: 800; color: var(--accent-g); margin-bottom: 10px; }
+        
+        .field-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-size: 0.75rem; color: #777; font-weight: 600; text-transform: uppercase; }
+
+        input, select, textarea {
+            background: #111;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        input:focus { border-color: var(--accent-p); }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--accent-g); background: rgba(57, 255, 20, 0.05); }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 14px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary { background: var(--accent-g); color: black; }
+        .btn-secondary { background: #1a1a1a; color: white; border: 1px solid var(--border); }
+        .btn-accent { background: var(--accent-p); color: white; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* --- Content Cards --- */
+        .study-card {
+            background: #050505;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .title-tag { color: var(--accent-g); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; margin-bottom: 10px; }
+        .notes-content { white-space: pre-wrap; font-size: 1rem; color: #ddd; }
+        
+        .formula-box {
+            background: rgba(188, 19, 254, 0.1);
+            border: 1px solid var(--accent-p);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* --- PDF Bar --- */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* --- Loading --- */
+        #loading { display: none; color: var(--accent-g); font-family: 'JetBrains Mono'; margin-top: 10px; }
+
+        /* Mobile View */
+        @media (max-width: 900px) {
+            .app-grid { grid-template-columns: 1fr; }
+            .input-panel { height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-grid">
+        <aside class="input-panel">
+            <h1>SKILL HUB <span>PRO</span></h1>
+            
+            <div class="field-group">
+                <label>Input Mode</label>
+                <div style="display: flex; gap: 5px;">
+                    <button class="btn btn-secondary" onclick="switchMode('text')" style="flex:1">Text</button>
+                    <button class="btn btn-secondary" onclick="switchMode('img')" style="flex:1">Image</button>
+                </div>
+            </div>
+
+            <div id="text-inputs" class="field-group">
+                <label>Metadata</label>
+                <input type="text" id="class" placeholder="Class (e.g., 12)">
+                <input type="text" id="subject" placeholder="Subject (e.g., Chemistry)">
+                <input type="text" id="topic" placeholder="Topic / Chapter">
+                <input type="text" id="range" placeholder="Page Range (Optional)">
+            </div>
+
+            <div id="image-inputs" class="field-group" style="display:none;">
+                <label>Upload Book Page</label>
+                <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-camera fa-2x"></i>
+                    <p style="font-size: 0.8rem; margin-top: 10px;">Click to upload book photo</p>
+                    <input type="file" id="file-input" hidden accept="image/*" onchange="previewImage(this)">
+                </div>
+                <div id="preview-container"></div>
+            </div>
+
+            <div class="field-group">
+                <label>AI Synthesis Mode</label>
+                <select id="ai-mode">
+                    <option value="fast">Fast (Concise Notes)</option>
+                    <option value="normal" selected>Normal (Structured Points)</option>
+                    <option value="exam">Exam (Deep Content + High Detail)</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" onclick="generateNotes()">
+                <i class="fas fa-microchip"></i> GENERATE NOTES
+            </button>
+            
+            <div id="loading"><i class="fas fa-sync fa-spin"></i> Synthesizing Data...</div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 10px 0;">
+
+            <label>Question Bank</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn btn-secondary" onclick="generateQuestions('mcq')">MCQs</button>
+                <button class="btn btn-secondary" onclick="generateQuestions('short')">Short Q</button>
+                <button class="btn btn-secondary" onclick="generateQuestions('long')">Long Q</button>
+                <button class="btn btn-accent" onclick="downloadAll()">Study Pack <i class="fas fa-file-pdf"></i></button>
+            </div>
+        </aside>
+
+        <main class="output-panel">
+            <div id="study-board">
+                <div style="text-align: center; margin-top: 20%; color: #444;">
+                    <i class="fas fa-book-open fa-4x"></i>
+                    <p style="margin-top: 20px;">Enter details to construct study material</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="ai_brain.js"></script>
+    <script src="firebase.js"></script>
+    <script>
+        let currentData = { notes: "", questions: "", title: "" };
+
+        function switchMode(mode) {
+            document.getElementById('text-inputs').style.display = mode === 'text' ? 'flex' : 'none';
+            document.getElementById('image-inputs').style.display = mode === 'img' ? 'flex' : 'none';
+        }
+
+        function previewImage(input) {
+            const container = document.getElementById('preview-container');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    container.innerHTML = `<img src="${e.target.result}" style="width:100%; border-radius:8px; margin-top:10px; border:1px solid var(--accent-p)">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function generateNotes() {
+            const cls = document.getElementById('class').value;
+            const sub = document.getElementById('subject').value;
+            const topic = document.getElementById('topic').value;
+            const mode = document.getElementById('ai-mode').value;
+            const loading = document.getElementById('loading');
+            
+            loading.style.display = 'block';
+            currentData.title = `${sub}: ${topic}`;
+
+            const prompt = `
+            Generate STRICT textbook-based notes.
+
+            Class: ${cls}
+            Subject: ${sub}
+            Topic: ${topic}
+
+            RULES:
+            - Follow standard school book (NCERT style)
+            - Only factual content
+            - No extra explanation
+            - No AI guessing
+            - Keep answers accurate and exam-oriented
+
+            FORMAT:
+            NOTES:
+            - point
+            - point
+
+            IMPORTANT:
+            - formulas
+            - facts
+            `;
+
+            try {
+                const response = await getAIResponse(prompt, mode);
+                currentData.notes = response;
+                renderNotes(response);
+            } catch (e) {
+                alert("Error connecting to AI Brain.");
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function renderNotes(text) {
+            const board = document.getElementById('study-board');
+            board.innerHTML = `
+                <div class="study-card">
+                    <div class="title-tag">STRUCTURED NOTES // ${currentData.title.toUpperCase()}</div>
+                    <div class="notes-content">${formatContent(text)}</div>
+                    <div class="action-bar">
+                        <button class="btn btn-secondary btn-sm" onclick="downloadPDF('notes')">Download Notes PDF</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatContent(text) {
+            return text
+                .replace(/IMPORTANT:/g, '<div class="formula-box"><strong>KEY FORMULAS / FACTS:</strong><br>')
+                .replace(/\*/g, '•');
+        }
+
+        async function generateQuestions(type) {
+            if (!currentData.notes) return alert("Generate notes first!");
+
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+
+            try {
+                let allQuestions = "";
+
+                for (let i = 0; i < 4; i++) {
+                const start = (i * 40) + 1;
+                const end = (i + 1) * 40;
+
+                const prompt = `
+            Based on these notes:
+            ${currentData.notes}
+
+            Generate ONLY ${type} questions from ${start} to ${end}.
+
+            RULES:
+            - Must generate exactly 60 questions
+            - Number them properly (${start} to ${end})
+            - No skipping
+            - No extra text
+
+            Format:
+            Q:
+            Answer:
+            Explanation:
+            `;
+
+                    const res = await getAIResponse(prompt, 'exam');
+                    allQuestions += "\n" + res;
+                }
+
+                currentData.questions = allQuestions;
+                renderQuestions(allQuestions, type);
+
+                } catch (e) {
+                    alert("Error generating questions");
+                }
+
+                loading.style.display = 'none';
+            }
+
+        function renderQuestions(text, type) {
+            const board = document.getElementById('study-board');
+            const qDiv = document.createElement('div');
+            qDiv.className = 'study-card';
+            qDiv.style.borderColor = 'var(--accent-p)';
+            qDiv.innerHTML = `
+                <div class="title-tag" style="color:var(--accent-p)">QUESTION BANK // ${type.toUpperCase()}</div>
+                <div class="notes-content">${text.replace(/\n/g, '<br>')}</div>
+                <button class="btn btn-secondary" onclick="downloadPDF('questions')" style="margin-top:15px">Download Q&A PDF</button>
+            `;
+            board.appendChild(qDiv);
+        }
+
+        // --- PDF Generation System ---
+        function downloadPDF(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const content = type === 'notes' ? currentData.notes : currentData.questions;
+
+            const margin = 10;
+            const pageWidth = 180;
+            const lineHeight = 7;
+
+            doc.setFontSize(14);
+            doc.text(`Skill Hub: ${currentData.title}`, margin, 15);
+
+            doc.setFontSize(11);
+
+            const lines = doc.splitTextToSize(content, pageWidth);
+
+            let y = 25;
+
+            lines.forEach(line => {
+                if (y > 280) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.text(line, margin, y);
+                y += lineHeight;
+            });
+
+            doc.save(`SkillHub_${type}.pdf`);
+        }
+
+        function downloadAll() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Full Study Pack", 10, 10,10,10,10);
+            doc.text(currentData.notes + "\n\n" + currentData.questions, 10, 20,30, {maxWidth: 180});
+            doc.save("Full_Study_Pack.pdf");
+        }
+    </script>
+</body>
+</html>

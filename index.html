@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Hub | Elevate Your Learning</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.08);
+            --radius: 18px;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Transitions --- */
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Global UI Components --- */
+        .glass-card {
+            background: var(--card-bg);
+            padding: 35px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+
+        .logo-area {
+            margin-bottom: 30px;
+        }
+
+        .ai-robot-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 40px;
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.2);
+            position: relative;
+        }
+
+        .ai-robot-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--primary-light);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        h1 { font-weight: 800; font-size: 1.8rem; margin-bottom: 5px; }
+        p.subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 25px; }
+
+        /* --- Inputs & Buttons --- */
+        .input-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            outline: none;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3); }
+
+        .btn-social { background: #fff; border: 1.5px solid #e2e8f0; color: var(--text-main); }
+        .btn-social:hover { background: #f1f5f9; }
+
+        .divider {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            color: #cbd5e1;
+            font-size: 0.8rem;
+        }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; margin: 0 10px; }
+
+        /* --- Dashboard Specific --- */
+        #dashboard-page {
+            max-width: 600px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-section {
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .feature-card:hover {
+            transform: scale(1.02);
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .feature-info { text-align: left; }
+        .feature-info h4 { margin-bottom: 3px; }
+        .feature-info p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* --- Loading Overlay --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="loader"><div class="spinner"></div></div>
+
+    <section id="login-page" class="page active">
+        <div class="glass-card">
+            <div class="logo-area">
+                <div class="ai-robot-icon"><i class="fas fa-robot"></i></div>
+                <h1>Skill Hub</h1>
+                <p class="subtitle">Empowering your future self.</p>
+            </div>
+
+            <div class="input-group">
+                <input type="email" id="login-email" placeholder="Email or Mobile">
+            </div>
+            <div class="input-group">
+                <input type="password" id="login-password" placeholder="Password">
+            </div>
+
+            <button class="btn btn-primary" onclick="handleLogin()">Login</button>
+            
+            <div class="divider">OR CONTINUE WITH</div>
+
+            <button class="btn btn-social" onclick="socialLogin('Google')">
+                <i class="fab fa-google" style="color: #DB4437;"></i> Google
+            </button>
+            <button class="btn btn-social" onclick="socialLogin('Facebook')">
+                <i class="fab fa-facebook" style="color: #4267B2;"></i> Facebook
+            </button>
+
+            <p style="margin-top: 20px; font-size: 0.9rem;">
+                Don't have an account? <a href="#" onclick="showPage('signup-page')" style="color: var(--primary); font-weight: 600; text-decoration: none;">Create now</a>
+            </p>
+        </div>
+    </section>
+
+    <section id="signup-page" class="page">
+        <div class="glass-card">
+            <h2 style="margin-bottom: 10px;">Join Skill Hub</h2>
+            <p class="subtitle">Step into the future of learning.</p>
+
+            <div id="step-1">
+                <div class="input-group">
+                    <input type="text" id="signup-id" placeholder="Email or Mobile Number">
+                </div>
+                <button class="btn btn-primary" onclick="sendOTP()">Send OTP</button>
+            </div>
+
+            <div id="step-2" style="display: none;">
+                <div class="input-group">
+                    <input type="text" id="otp-code" placeholder="Enter 6-digit OTP">
+                </div>
+                <button class="btn btn-primary" onclick="verifyOTP()">Verify OTP</button>
+            </div>
+
+            <div id="step-3" style="display: none;">
+                <div class="input-group">
+                    <input type="password" id="new-password" placeholder="Create Password">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="confirm-password" placeholder="Confirm Password">
+                </div>
+                <button class="btn btn-primary" onclick="completeSignup()">Create Account</button>
+            </div>
+
+            <p style="margin-top: 20px; font-size: 0.9rem;">
+                Already have an account? <a href="#" onclick="showPage('login-page')" style="color: var(--primary); font-weight: 600; text-decoration: none;">Login</a>
+            </p>
+        </div>
+    </section>
+
+    <section id="dashboard-page" class="page">
+        <div class="top-bar">
+            <h2 style="font-weight: 800; color: var(--primary);">Skill Hub</h2>
+            <button class="btn" style="width: auto; background: none; border: 1.5px solid #e2e8f0; padding: 8px 15px;" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="welcome-section">
+            <h1 id="user-welcome">Hello User 👋</h1>
+            <p style="color: var(--text-muted);">What would you like to master today?</p>
+        </div>
+
+        <div class="feature-grid">
+            <a href="ai_.html"><div class="feature-card" onclick="openFeature('AI Assistant')">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <div class="feature-info">
+                    <h4>AI Assistant</h4>
+                    <p>Your personalized tutor available 24/7.</p>
+                </div>
+            </div>
+            </a>
+            <a href="ui.html"><div class="feature-card" onclick="openFeature('Study Materials')">
+                <div class="feature-icon"><i class="fas fa-book-open"></i></div>
+                <div class="feature-info">
+                    <h4>Study Materials</h4>
+                    <p>Curated notes and video lectures.</p>
+                </div>
+            </div></a>
+            <a href="solve.html"><div class="feature-card" onclick="openFeature('Question Solver')">
+                <div class="feature-icon"><i class="fas fa- crossword"></i></div>
+                <div class="feature-info">
+                    <h4>Question Solver</h4>
+                    <p>Snap a photo, get an instant solution.</p>
+                </div>
+            </div></a>
+            <a href="social.html"><div class="feature-card" onclick="openFeature('Social Learning')">
+                <div class="feature-icon"><i class="fas fa-users"></i></div>
+                <div class="feature-info">
+                    <h4>Social Media</h4>
+                    <p>Collaborate with students worldwide.</p>
+                </div>
+            </div></a>
+            <div class="feature-card" onclick="openFeature('Skill Practice')">
+                <div class="feature-icon"><i class="fas fa-laptop-code"></i></div>
+                <div class="feature-info">
+                    <h4>Skill Practice</h4>
+                    <p>Interactive coding and logic labs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // CONFIGURATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyAVloisEDD14Q_9aOi6O05l6N81sf-SgHo",
+            authDomain: "utilext.firebaseapp.com",
+            projectId: "utilext",
+            storageBucket: "utilext.firebasestorage.app",
+            messagingSenderId: "998525703871",
+            appId: "1:998525703871:web:3d5d37fb0322fafb67580a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // UI HELPERS
+        window.showPage = (pageId) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        };
+
+        const toggleLoader = (show) => {
+            document.getElementById('loader').style.display = show ? 'flex' : 'none';
+        };
+
+        // LOGIN LOGIC
+        window.handleLogin = async () => {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            if(!email || !pass) return alert("Please fill details");
+
+            toggleLoader(true);
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (e) {
+                alert("Login Error: " + e.message);
+            }
+            toggleLoader(false);
+        };
+
+        window.socialLogin = async (providerName) => {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                
+                // Check if user exists in Firestore
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                if (!userDoc.exists()) {
+                    // It's a new social login, normally we'd prompt for password here as per requirements
+                    await setDoc(doc(db, "users", user.uid), {
+                        email: user.email,
+                        name: user.displayName,
+                        createdAt: new Date()
+                    });
+                    alert("Welcome! Since this is your first social login, your account is now linked.");
+                }
+            } catch (e) {
+                alert("Social Login Failed: " + e.message);
+            }
+        };
+
+        // SIGNUP FLOW
+        window.sendOTP = () => {
+            const id = document.getElementById('signup-id').value;
+            if(!id) return alert("Enter Email/Mobile");
+            // Simulate OTP sending
+            toggleLoader(true);
+            setTimeout(() => {
+                toggleLoader(false);
+                document.getElementById('step-1').style.display = 'none';
+                document.getElementById('step-2').style.display = 'block';
+                alert("OTP Sent! (Simulated: Use 123456)");
+            }, 1000);
+        };
+
+        window.verifyOTP = () => {
+            const otp = document.getElementById('otp-code').value;
+            if(otp === "123456") {
+                document.getElementById('step-2').style.display = 'none';
+                document.getElementById('step-3').style.display = 'block';
+            } else {
+                alert("Invalid OTP");
+            }
+        };
+
+        window.completeSignup = async () => {
+            const email = document.getElementById('signup-id').value;
+            const pass = document.getElementById('new-password').value;
+            const confirm = document.getElementById('confirm-password').value;
+
+            if(pass !== confirm) return alert("Passwords don't match");
+
+            toggleLoader(true);
+            try {
+                const res = await createUserWithEmailAndPassword(auth, email, pass);
+                await setDoc(doc(db, "users", res.user.uid), {
+                    email: email,
+                    role: "student",
+                    createdAt: new Date()
+                });
+            } catch (e) {
+                alert(e.message);
+            }
+            toggleLoader(false);
+        };
+
+        // SESSION MANAGEMENT
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('user-welcome').innerText = `Hello, ${user.displayName || 'Learner'} 👋`;
+                showPage('dashboard-page');
+            } else {
+                showPage('login-page');
+            }
+        });
+
+        window.logout = () => signOut(auth);
+
+        window.openFeature = (name) => {
+            alert(`Opening ${name}... Feature coming soon in the next update!`);
+        };
+    </script>
+</body>
+</html>

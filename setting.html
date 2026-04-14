@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Hub AI | Premium Settings</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Default Dark Theme Variables */
+            --bg: #050505;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --accent: #bc13fe;
+            --accent-glow: rgba(188, 19, 254, 0.3);
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: blur(12px);
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Light Mode Overrides */
+        [data-theme="light"] {
+            --bg: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --text-main: #1d1d1f;
+            --text-dim: #6e6e73;
+            --border: rgba(0, 0, 0, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: background-color var(--transition);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .settings-wrapper {
+            max-width: 800px;
+            margin: 40px auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        header {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
+        header span { color: var(--accent); }
+
+        /* --- Section Cards --- */
+        .settings-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass);
+            -webkit-backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        .card:hover { border-color: rgba(188, 19, 254, 0.3); }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        /* --- Input Elements --- */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .setting-row:last-child { border-bottom: none; }
+
+        .info { display: flex; flex-direction: column; gap: 4px; }
+        .info label { font-size: 0.95rem; font-weight: 500; }
+        .info p { font-size: 0.8rem; color: var(--text-dim); }
+
+        select, input[type="number"] {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* --- Custom Toggle Switch --- */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* --- Action Buttons --- */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-danger { background: rgba(255, 59, 48, 0.1); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); }
+        .btn-danger:hover { background: #ff3b30; color: white; }
+        
+        .btn-clear { background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-clear:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* Font Size Classes */
+        body.font-small { font-size: 14px; }
+        body.font-medium { font-size: 16px; }
+        body.font-large { font-size: 18px; }
+
+        @media (max-width: 600px) {
+            .settings-wrapper { margin: 20px auto; }
+            header h1 { font-size: 1.5rem; }
+            .setting-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .switch, select { align-self: flex-end; }
+        }
+    </style>
+</head>
+<body class="font-medium">
+
+    <div class="settings-wrapper">
+        <header>
+            <h1>Skill Hub <span>Settings</span></h1>
+            <div id="save-indicator" style="opacity: 0; font-size: 0.8rem; color: var(--accent);">
+                <i class="fas fa-check-circle"></i> Saved
+            </div>
+        </header>
+
+        <div class="settings-grid">
+            
+            <section class="card">
+                <div class="card-title"><i class="fas fa-brain"></i> AI Core</div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Intelligence Mode</label>
+                        <p>Select the processing power for responses</p>
+                    </div>
+                    <select id="aiMode" onchange="updateSetting('aiMode', this.value)">
+                        <option value="fast">Fast (Turbo)</option>
+                        <option value="thinking">Thinking (Logical)</option>
+                        <option value="solve">Solve (Math/Code)</option>
+                        <option value="ultra">Ultra (Creative)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Primary Language</label>
+                        <p>AI response and interface language</p>
+                    </div>
+                    <select id="language" onchange="updateSetting('language', this.value)">
+                        <option value="en-US">English (US)</option>
+                        <option value="bn-IN">Bengali (India)</option>
+                        <option value="hi-IN">Hindi (India)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Response Depth</label>
+                        <p>Control the length of AI output</p>
+                    </div>
+                    <select id="responseStyle" onchange="updateSetting('responseStyle', this.value)">
+                        <option value="short">Concise</option>
+                        <option value="detailed">Detailed</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title"><i class="fas fa-microphone"></i> Voice & Audio</div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Enable Voice Input</label>
+                        <p>Allow speech-to-text features</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="voiceEnabled" onchange="updateSetting('voiceEnabled', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Auto-Speak</label>
+                        <p>AI will automatically read out answers</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="autoSpeak" onchange="updateSetting('autoSpeak', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title"><i class="fas fa-file-pdf"></i> PDF & Document</div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Extraction Mode</label>
+                        <p>Default action when uploading files</p>
+                    </div>
+                    <select id="pdfMode" onchange="updateSetting('pdfMode', this.value)">
+                        <option value="summarize">Summarize Only</option>
+                        <option value="questions">Generate Questions</option>
+                        <option value="full">Detailed Explanation</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Max Upload Size (MB)</label>
+                        <p>Limit for document analysis</p>
+                    </div>
+                    <input type="number" id="maxFileSize" value="10" min="1" max="50" onchange="updateSetting('maxFileSize', this.value)">
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title"><i class="fas fa-palette"></i> Appearance</div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Dark Mode</label>
+                        <p>Toggle between dark and light themes</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="darkMode" onchange="updateSetting('darkMode', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Font Size</label>
+                        <p>System-wide typography scale</p>
+                    </div>
+                    <select id="fontSize" onchange="updateSetting('fontSize', this.value)">
+                        <option value="small">Small</option>
+                        <option value="medium">Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title"><i class="fas fa-comment-dots"></i> Conversations</div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>AI Memory</label>
+                        <p>Allow AI to remember past contexts</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="memoryEnabled" onchange="updateSetting('memoryEnabled', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Wipe Conversation</label>
+                        <p>Permanently delete chat history</p>
+                    </div>
+                    <button class="btn btn-clear" onclick="clearChat()">Clear History</button>
+                </div>
+            </section>
+
+            <section class="card" style="border-color: rgba(255, 59, 48, 0.2);">
+                <div class="card-title" style="color: #ff3b30;"><i class="fas fa-cog"></i> System Critical</div>
+                <div class="setting-row">
+                    <div class="info">
+                        <label>Reset Architect</label>
+                        <p>Revert all settings to factory default</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="resetSettings()"><i class="fas fa-undo"></i> Reset All</button>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // 1. Initial State
+        const DEFAULT_SETTINGS = {
+            aiMode: 'thinking',
+            language: 'en-US',
+            responseStyle: 'detailed',
+            voiceEnabled: true,
+            autoSpeak: false,
+            pdfMode: 'summarize',
+            maxFileSize: 10,
+            darkMode: true,
+            fontSize: 'medium',
+            memoryEnabled: true
+        };
+
+        // 2. Global Settings Object
+        let appSettings = {};
+
+        // 3. Load Settings from LocalStorage
+        function initSettings() {
+            const saved = localStorage.getItem('skillHubSettings');
+            if (saved) {
+                appSettings = JSON.parse(saved);
+            } else {
+                appSettings = { ...DEFAULT_SETTINGS };
+            }
+            applyAllSettings();
+            syncUI();
+        }
+
+        // 4. Update Single Setting
+        function updateSetting(key, value) {
+            appSettings[key] = value;
+            saveToStorage();
+            applySettingEffect(key, value);
+            showSaveIndicator();
+        }
+
+        // 5. Apply Effects Instantly
+        function applySettingEffect(key, value) {
+            switch(key) {
+                case 'darkMode':
+                    document.documentElement.setAttribute('data-theme', value ? 'dark' : 'light');
+                    break;
+                case 'fontSize':
+                    document.body.className = `font-${value}`;
+                    break;
+                // Add more instant effects here (e.g., stopping voice if disabled)
+            }
+            
+            // Dispatch a global event so other parts of your app can listen
+            const event = new CustomEvent('skillHubSettingsChanged', { detail: { key, value, all: appSettings } });
+            window.dispatchEvent(event);
+            console.log(`Settings Updated: ${key} = ${value}`);
+        }
+
+        function applyAllSettings() {
+            Object.entries(appSettings).forEach(([key, value]) => {
+                applySettingEffect(key, value);
+            });
+        }
+
+        // 6. Sync UI Elements with the Settings Object
+        function syncUI() {
+            Object.entries(appSettings).forEach(([key, value]) => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.type === 'checkbox') {
+                        element.checked = value;
+                    } else {
+                        element.value = value;
+                    }
+                }
+            });
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('skillHubSettings', JSON.stringify(appSettings));
+        }
+
+        function showSaveIndicator() {
+            const ind = document.getElementById('save-indicator');
+            ind.style.opacity = '1';
+            setTimeout(() => { ind.style.opacity = '0'; }, 1500);
+        }
+
+        // 7. System Actions
+        function clearChat() {
+            if(confirm("Are you sure you want to clear all chat history?")) {
+                localStorage.removeItem('chatHistory');
+                alert("Conversation history wiped.");
+            }
+        }
+
+        function resetSettings() {
+            if(confirm("Reset all settings to default? This cannot be undone.")) {
+                appSettings = { ...DEFAULT_SETTINGS };
+                saveToStorage();
+                initSettings();
+                showSaveIndicator();
+            }
+        }
+
+        // Boot
+        window.onload = initSettings;
+    </script>
+</body>
+</html>
